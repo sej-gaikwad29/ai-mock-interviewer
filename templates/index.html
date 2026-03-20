@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AI Mock Interview</title>
+<style>
+    body.dark {
+        --bg:                    #0a0a0a;
+        --container-bg:          #111111;
+        --container-shadow:      0 0 40px #69f0ae55, 0 0 80px #69f0ae22, 0 0 120px #69f0ae11;
+        --header-bg:             #0d0d0d;
+        --header-color:          #69f0ae;
+        --header-border:         #1a3a1a;
+        --chat-bg:               #161616;
+        --ai-bubble:             #2a2a2a;
+        --ai-text:               #f0f0f0;
+        --ai-border:             none;
+        --user-bubble:           #1a3d1a;
+        --user-text:             #69f0ae;
+        --input-area-bg:         #0d0d0d;
+        --input-border:          #1e3a1e;
+        --input-bg:              #1e1e1e;
+        --input-text:            #d4f5d4;
+        --input-focus:           #69f0ae;
+        --placeholder:           #3a5a3a;
+        --btn-bg:                #69f0ae;
+        --btn-color:             #000;
+        --btn-hover:             #4cde96;
+        --topic-btn-bg:          #1e3a1e;
+        --topic-btn-color:       #69f0ae;
+        --topic-btn-border:      #69f0ae44;
+        --topic-btn-hover:       #69f0ae;
+        --topic-btn-hover-color: #000;
+        --loader-color:          #69f0ae;
+        --scrollbar-thumb:       #69f0ae44;
+        --scrollbar-track:       #161616;
+        --theme-btn-bg:          #1e1e1e;
+        --theme-btn-border:      #2a3a2a;
+    }
+
+    body.light {
+        --bg:                    #eef7f2;
+        --container-bg:          #fff;
+        --container-shadow:      0 0 30px #3a9e6833, 0 4px 20px rgba(0,0,0,0.08);
+        --header-bg:             #e8f5ee;
+        --header-color:          #2e7d52;
+        --header-border:         #c8e6d4;
+        --chat-bg:               #f5fbf7;
+        --ai-bubble:             #ffffff;
+        --ai-text:               #2a2a2a;
+        --ai-border:             1px solid #ddf0e6;
+        --user-bubble:           #c8e6d4;
+        --user-text:             #1a5c38;
+        --input-area-bg:         #edf7f1;
+        --input-border:          #c8e6d4;
+        --input-bg:              #fff;
+        --input-text:            #2a2a2a;
+        --input-focus:           #3a9e68;
+        --placeholder:           #9abfaa;
+        --btn-bg:                #3a9e68;
+        --btn-color:             #fff;
+        --btn-hover:             #2e7d52;
+        --topic-btn-bg:          #e0f2e9;
+        --topic-btn-color:       #2e7d52;
+        --topic-btn-border:      #b2dfcd;
+        --topic-btn-hover:       #3a9e68;
+        --topic-btn-hover-color: #fff;
+        --loader-color:          #3a9e68;
+        --scrollbar-thumb:       #b2dfcd;
+        --scrollbar-track:       #f5fbf7;
+        --theme-btn-bg:          #fff;
+        --theme-btn-border:      #c8e6d4;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+        font-family: Arial, sans-serif;
+        background: var(--bg);
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding-top: 30px;
+        min-height: 100vh;
+        transition: background 0.35s;
+    }
+
+    .container {
+        width: 420px;
+        background: var(--container-bg);
+        border-radius: 16px;
+        box-shadow: var(--container-shadow);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        transition: background 0.35s, box-shadow 0.35s;
+    }
+
+    h2 {
+        position: relative;
+        text-align: center;
+        padding: 15px 50px;
+        background: var(--header-bg);
+        color: var(--header-color);
+        margin: 0;
+        font-size: 17px;
+        font-weight: 700;
+        letter-spacing: 0.3px;
+        border-bottom: 1px solid var(--header-border);
+        transition: background 0.35s, color 0.35s;
+    }
+
+    #themeBtn {
+        position: absolute;
+        right: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: var(--theme-btn-bg);
+        border: 1px solid var(--theme-btn-border);
+        border-radius: 50%;
+        width: 32px;
+        height: 32px;
+        font-size: 16px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: background 0.3s, border 0.3s;
+        padding: 0;
+        line-height: 1;
+    }
+    #themeBtn:hover { opacity: 0.75; }
+
+    #chatMessages {
+        height: 460px;
+        overflow-y: auto;
+        padding: 14px;
+        background: var(--chat-bg);
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+        transition: background 0.35s;
+    }
+    #chatMessages::-webkit-scrollbar { width: 5px; }
+    #chatMessages::-webkit-scrollbar-track { background: var(--scrollbar-track); }
+    #chatMessages::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 4px; }
+
+    .message {
+        max-width: 75%;
+        padding: 10px 14px;
+        border-radius: 18px;
+        word-wrap: break-word;
+        font-size: 13.5px;
+        line-height: 1.55;
+        transition: background 0.35s, color 0.35s;
+    }
+    .ai-msg {
+        background: var(--ai-bubble);
+        color: var(--ai-text);
+        align-self: flex-start;
+        border-bottom-left-radius: 4px;
+        border: var(--ai-border);
+    }
+    .user-msg {
+        background: var(--user-bubble);
+        color: var(--user-text);
+        align-self: flex-end;
+        border-bottom-right-radius: 4px;
+        font-weight: 600;
+    }
+
+    #topicButtons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 10px;
+        background: var(--input-area-bg);
+        transition: background 0.35s;
+    }
+    .topic-button {
+        background: var(--topic-btn-bg);
+        border: 1px solid var(--topic-btn-border);
+        color: var(--topic-btn-color);
+        padding: 7px 14px;
+        border-radius: 20px;
+        cursor: pointer;
+        font-weight: bold;
+        font-size: 12px;
+        transition: background 0.25s, color 0.25s;
+    }
+    .topic-button:hover { background: var(--topic-btn-hover); color: var(--topic-btn-hover-color); }
+
+    #inputArea {
+        display: flex;
+        border-top: 1px solid var(--input-border);
+        padding: 9px 10px;
+        background: var(--input-area-bg);
+        align-items: center;
+        transition: background 0.35s;
+    }
+    #userInput {
+        flex: 1;
+        padding: 9px 14px;
+        border-radius: 20px;
+        border: 1px solid var(--input-border);
+        font-size: 13px;
+        background: var(--input-bg);
+        color: var(--input-text);
+        transition: background 0.35s, color 0.35s, border 0.35s;
+    }
+    #userInput::placeholder { color: var(--placeholder); }
+    #userInput:focus { outline: none; border-color: var(--input-focus); }
+
+    #sendBtn {
+        margin-left: 9px;
+        border: none;
+        background: var(--btn-bg);
+        color: var(--btn-color);
+        padding: 9px 20px;
+        border-radius: 20px;
+        cursor: pointer;
+        font-weight: bold;
+        font-size: 13px;
+        transition: background 0.25s;
+        white-space: nowrap;
+    }
+    #sendBtn:hover { background: var(--btn-hover); }
+
+    .loader { display: inline-block; position: relative; width: 30px; height: 10px; margin-left: 10px; }
+    .loader div { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: var(--loader-color); animation-timing-function: cubic-bezier(0,1,1,0); }
+    .loader div:nth-child(1) { left: 0;    animation: ld1 0.6s infinite; }
+    .loader div:nth-child(2) { left: 8px;  animation: ld2 0.6s infinite; }
+    .loader div:nth-child(3) { left: 16px; animation: ld2 0.6s infinite; }
+    .loader div:nth-child(4) { left: 24px; animation: ld3 0.6s infinite; }
+    @keyframes ld1 { 0%{transform:scale(0)} 100%{transform:scale(1)} }
+    @keyframes ld3 { 0%{transform:scale(1)} 100%{transform:scale(0)} }
+    @keyframes ld2 { 0%,100%{transform:scale(1)} 50%{transform:scale(0.5)} }
+</style>
+</head>
+<body class="dark">
+
+<div class="container">
+    <h2>&#x1F916; AI Mock Interview
+        <button id="themeBtn" onclick="applyMode()">&#x1F319;</button>
+    </h2>
+    <div id="chatMessages"></div>
+    <div id="topicButtons"></div>
+    <div id="inputArea">
+        <input type="text" id="userInput" placeholder="Type here..."
+               onkeydown="if(event.key==='Enter') sendMessage()" />
+        <button id="sendBtn" onclick="sendMessage()">Send</button>
+    </div>
+</div>
+
+<script>
+    let isDark = true;
+
+    function applyMode() {
+        isDark = !isDark;
+        document.body.className = isDark ? 'dark' : 'light';
+        document.getElementById('themeBtn').innerHTML = isDark ? '&#x1F319;' : '&#x2600;&#xFE0F;';
+    }
+
+    let stage = "greeting", userName = "", role = "", selectedTopic = "";
+    const chatMessages = document.getElementById("chatMessages");
+    const userInput = document.getElementById("userInput");
+
+    const topicsByRole = {
+        "frontend developer": ["HTML", "CSS", "JavaScript", "React"],
+        "backend developer":  ["Python", "Flask", "Django", "Database"]
+    };
+
+    function addMessage(text, className) {
+        const div = document.createElement("div");
+        div.className = "message " + className;
+        div.innerHTML = text;
+        chatMessages.appendChild(div);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    function botMessage(text) { addMessage(text, "ai-msg"); }
+
+    function showQuestionLoader() {
+        const d = document.createElement("div");
+        d.className = "message ai-msg"; d.id = "loader-question";
+        d.innerHTML = "&#x1F916; Generating your question... <div class='loader'><div></div><div></div><div></div><div></div></div>";
+        chatMessages.appendChild(d); chatMessages.scrollTop = chatMessages.scrollHeight;
+        return d;
+    }
+
+    function showAnswerLoader() {
+        const d = document.createElement("div");
+        d.className = "message ai-msg"; d.id = "loader-answer";
+        d.innerHTML = "&#x1F916; Evaluating your answer... <div class='loader'><div></div><div></div><div></div><div></div></div>";
+        chatMessages.appendChild(d); chatMessages.scrollTop = chatMessages.scrollHeight;
+        return d;
+    }
+
+    function getGreeting() {
+        const hour = new Date().getHours();
+        if (hour >= 5 && hour < 12)  return "Good morning";
+        if (hour >= 12 && hour < 17) return "Good afternoon";
+        if (hour >= 17 && hour < 21) return "Good evening";
+        return "Good night";
+    }
+
+    function sendMessage() {
+        const text = userInput.value.trim();
+        if (!text) return;
+        addMessage(text, "user-msg");
+        userInput.value = "";
+        if (stage === "greeting") {
+            userName = text;
+            botMessage("Hi " + userName + "! What role are you preparing for?");
+            stage = "askRole";
+        } else if (stage === "askRole") {
+            role = text.toLowerCase();
+            if (topicsByRole[role]) {
+                botMessage("Great! Choose a topic:");
+                showTopicButtons(topicsByRole[role]);
+                stage = "chooseTopic";
+            } else {
+                botMessage("Sorry, I don't have topics for that role. Try \"frontend developer\" or \"backend developer\".");
+            }
+        } else if (stage === "question") {
+            submitAnswer(text, showAnswerLoader());
+        }
+    }
+
+    function showTopicButtons(topics) {
+        const area = document.getElementById("topicButtons");
+        area.innerHTML = "";
+        topics.forEach(topic => {
+            const btn = document.createElement("button");
+            btn.innerText = topic; btn.className = "topic-button";
+            btn.onclick = () => selectTopic(topic);
+            area.appendChild(btn);
+        });
+    }
+
+    function selectTopic(topic) {
+        selectedTopic = topic;
+        document.getElementById("topicButtons").innerHTML = "";
+        botMessage("Okay " + userName + ", let's start with " + topic + ".");
+        const loaderDiv = showQuestionLoader();
+        fetch("http://127.0.0.1:5000/get-question", {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ role: role })
+        })
+        .then(res => res.json())
+        .then(data => { loaderDiv.innerHTML = data.question; chatMessages.scrollTop = chatMessages.scrollHeight; stage = "question"; })
+        .catch(() => { loaderDiv.innerHTML = "&#x26A0;&#xFE0F; Error fetching question."; });
+    }
+
+    function submitAnswer(answer, loaderDiv) {
+        fetch("http://127.0.0.1:5000/evaluate", {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ answer: answer })
+        })
+        .then(res => res.json())
+        .then(data => { loaderDiv.innerHTML = data.feedback; chatMessages.scrollTop = chatMessages.scrollHeight; botMessage("Do you want another question on the same topic or change topic?"); })
+        .catch(() => { loaderDiv.innerHTML = "&#x26A0;&#xFE0F; Error fetching feedback."; });
+    }
+
+    botMessage(getGreeting() + "! I am your AI agent for mock interviews. What is your name?");
+</script>
+</body>
+</html>

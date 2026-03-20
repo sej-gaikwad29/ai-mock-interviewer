@@ -1,0 +1,33 @@
+# 🤖 AI Mock Interview App
+
+An interactive AI-powered mock interview platform built using **Flask + Ollama (Llama3)** with a chat-based UI.
+
+This application simulates real interview scenarios by generating questions and evaluating user answers in real-time.
+
+---
+
+## 🚀 Features
+
+- 💬 Chat-based interview experience (like ChatGPT)
+- 👤 Personalized flow (Name → Role → Topic → Question → Answer)
+- 📚 Topic-based interview practice
+- 🧠 AI-generated interview questions
+- 📝 AI evaluation with:
+  - Score out of 10
+  - Feedback
+  - Improvement suggestions
+- ⏳ Loader animation while AI processes responses
+- 🎨 Clean WhatsApp-style user interface
+
+---
+
+## 🛠️ Tech Stack
+
+- **Frontend:** HTML, CSS, JavaScript
+- **Backend:** Flask (Python)
+- **AI Model:** Ollama (Llama3)
+- **API Communication:** HTTP (requests / httpx)
+
+---
+
+## 📂 Project Structure
